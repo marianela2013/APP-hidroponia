@@ -66,7 +66,17 @@ cd mobile && npm install && npx expo start
 - Para el **celular**, instala *Expo Go* y escanea el QR. El celular tiene que estar en la misma red WiFi que la computadora.
 - En **Ajustes**, pon la URL del servidor (por ejemplo `http://IP-DE-TU-PC:3000`), el token (`APP_TOKEN` del `.env`) y el ID `aquasense-01`.
 
-## Generar el APK (v1, para compartir sin la Play Store)
+## Modo demostración
+
+La app arranca en **modo demostración**: muestra datos simulados sin conectarse a ningún servidor. Sirve para enseñar la interfaz antes de publicar el servidor.
+Para usar el sistema real, ve a **Ajustes**, desactiva el modo demostración, escribe la URL del servidor y presiona Guardar.
+
+## Descargar el APK desde GitHub
+
+Cada vez que subes cambios a `main`, GitHub Actions compila el APK automáticamente.
+Para descargarlo, entra a la pestaña **Actions** del repositorio, abre el último run de "APK Android" y baja el archivo **aquasense-apk**, que viene en un zip.
+
+## Generar el APK con EAS (alternativa)
 
 ```bash
 npm install -g eas-cli

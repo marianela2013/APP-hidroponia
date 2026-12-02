@@ -30,7 +30,7 @@ function Main({ cfg, onSave }: { cfg: AppConfig; onSave: (c: AppConfig) => void 
       </View>
 
       <View style={{ flex: 1 }}>
-        {tab === 'dashboard' && <DashboardScreen state={state} />}
+        {tab === 'dashboard' && <DashboardScreen state={state} demo={cfg.demo} />}
         {tab === 'history' && <HistoryScreen cfg={cfg} thresholds={state.thresholds} />}
         {tab === 'settings' && <SettingsScreen cfg={cfg} onSave={(c) => { onSave(c); setTab('dashboard'); }} />}
       </View>

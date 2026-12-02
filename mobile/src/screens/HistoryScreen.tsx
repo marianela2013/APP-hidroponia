@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { api, HistoryPoint, METRIC_INFO, Metric, Thresholds } from '../api';
 import { LineChart } from '../components/LineChart';
 import type { AppConfig } from '../config';
+import { demoHistory } from '../demo';
 
 const RANGES = [
   { label: '6 h', hours: 6 },
@@ -22,7 +23,7 @@ export function HistoryScreen({ cfg, thresholds }: { cfg: AppConfig; thresholds:
   useEffect(() => {
     let alive = true;
     const load = () =>
-      api.getHistory(cfg, hours)
+      (cfg.demo ? Promise.resolve(demoHistory(hours)) : api.getHistory(cfg, hours))
         .then((d) => { if (alive) { setData(d); setError(null); } })
         .catch((e) => alive && setError(e.message));
     load();

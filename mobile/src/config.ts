@@ -4,6 +4,7 @@ export type AppConfig = {
   serverUrl: string; // p.ej. https://aquasense-api.onrender.com
   appToken: string;
   deviceId: string;
+  demo: boolean; // true = datos simulados en el celular (sin servidor)
 };
 
 const KEY = 'aquasense:config';
@@ -12,6 +13,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   serverUrl: 'http://192.168.1.100:3000',
   appToken: 'dev-token',
   deviceId: 'aquasense-01',
+  demo: true,
 };
 
 export async function loadConfig(): Promise<AppConfig> {

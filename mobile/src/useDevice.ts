@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { api, Device, Reading, Thresholds } from './api';
 import type { AppConfig } from './config';
+import { DEMO_THRESHOLDS, demoDevice, demoReading } from './demo';
 
 const OFFLINE_AFTER_MS = 30_000; // sin datos por 30 s => sistema desconectado
 
@@ -14,6 +15,7 @@ export function useDevice(cfg: AppConfig) {
   const [now, setNow] = useState(Date.now());
 
   const refresh = useCallback(async () => {
+    if (cfg.demo) return;
     try {
       const data = await api.getDevice(cfg);
       setDevice(data.device);
@@ -26,6 +28,22 @@ export function useDevice(cfg: AppConfig) {
   }, [cfg]);
 
   useEffect(() => {
+    if (!cfg.demo) return;
+    let pump = false;
+    setThresholds(DEMO_THRESHOLDS);
+    setError(null);
+    const push = () => {
+      setDevice((d) => { pump = d?.pumpOn ?? pump; return demoDevice(pump); });
+      setLatest(demoReading(pump));
+      setNow(Date.now());
+    };
+    push();
+    const id = setInterval(push, 3000);
+    return () => clearInterval(id);
+  }, [cfg]);
+
+  useEffect(() => {
+    if (cfg.demo) return;
     refresh();
     const socket: Socket = io(cfg.serverUrl, { auth: { token: cfg.appToken }, transports: ['websocket'] });
     socket.on('connect', () => {
@@ -49,6 +67,7 @@ export function useDevice(cfg: AppConfig) {
   const setPump = useCallback(
     async (on: boolean) => {
       setDevice((d) => (d ? { ...d, pumpOn: on } : d)); // respuesta inmediata en la UI
+      if (cfg.demo) return;
       try {
         setDevice(await api.setPump(cfg, on));
       } catch (e: any) {

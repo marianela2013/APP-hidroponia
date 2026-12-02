@@ -5,13 +5,13 @@ import { GradientBar } from '../components/GradientBar';
 import { PumpSwitch } from '../components/PumpSwitch';
 import type { useDevice } from '../useDevice';
 
-type Props = { state: ReturnType<typeof useDevice> };
+type Props = { state: ReturnType<typeof useDevice>; demo?: boolean };
 
 const WATER: Metric[] = ['water_temp', 'ph', 'ec'];
 const EXTRA: Metric[] = ['tds', 'water_level', 'light'];
 const RED = '#E53935';
 
-export function DashboardScreen({ state }: Props) {
+export function DashboardScreen({ state, demo }: Props) {
   const { device, latest, thresholds, error, online, setPump, refresh } = state;
   const bad = (m: Metric) => isOutOfRange(latest?.[m], thresholds[m]);
   const t = METRIC_INFO.temperature;
@@ -34,6 +34,7 @@ export function DashboardScreen({ state }: Props) {
       <Text style={styles.school}>ESCUELA SUPERIOR{'\n'}POLITÉCNICA DE CHIMBORAZO</Text>
       <Text style={styles.brand}>AQUA SENSE 🌱</Text>
 
+      {demo && <Text style={styles.demo}>MODO DEMOSTRACIÓN · datos simulados (cámbialo en Ajustes)</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
       {!online && device && (
         <Text style={styles.warn}>
@@ -96,6 +97,7 @@ const styles = StyleSheet.create({
   school: { textAlign: 'center', color: '#B3261E', fontSize: 22, marginTop: 8 },
   brand: { textAlign: 'center', color: '#2E9E2E', fontSize: 30, marginVertical: 8 },
   gauges: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 8 },
+  demo: { backgroundColor: '#E8F5E9', color: '#2E7D32', padding: 8, borderRadius: 8, textAlign: 'center', fontSize: 12, marginVertical: 4 },
   error: { backgroundColor: '#FDECEA', color: '#B3261E', padding: 10, borderRadius: 8, marginVertical: 4 },
   warn: { backgroundColor: '#FFF4E5', color: '#8A4B00', padding: 10, borderRadius: 8, marginVertical: 4 },
   alert: { backgroundColor: '#FDECEA', color: '#B3261E', fontWeight: '600', padding: 8, borderRadius: 8, marginVertical: 2 },
