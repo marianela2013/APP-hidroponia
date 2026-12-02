@@ -1,65 +1,90 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, SafeAreaView, StyleSheet, Text, View, Platform, StatusBar as RNStatusBar } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import type { Metric } from './src/api';
 import { AppConfig, loadConfig, saveConfig } from './src/config';
 import { useDevice } from './src/useDevice';
-import { DashboardScreen } from './src/screens/DashboardScreen';
+import { colors } from './src/theme';
+import { IconBell, IconChart, IconHome, IconSettings } from './src/components/Icons';
+import { HomeScreen, statusOf, SENSORS } from './src/screens/HomeScreen';
 import { HistoryScreen } from './src/screens/HistoryScreen';
+import { AlertsScreen } from './src/screens/AlertsScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 
-type Tab = 'dashboard' | 'history' | 'settings';
+type Tab = 'home' | 'history' | 'alerts' | 'settings';
 
 export default function App() {
   const [cfg, setCfg] = useState<AppConfig | null>(null);
   useEffect(() => { loadConfig().then(setCfg); }, []);
-  if (!cfg) return <ActivityIndicator style={{ flex: 1 }} color="#2E9E2E" />;
+  if (!cfg) return <ActivityIndicator style={{ flex: 1, backgroundColor: colors.forest }} color={colors.leaf} />;
   return <Main cfg={cfg} onSave={async (c) => { await saveConfig(c); setCfg(c); }} />;
 }
 
 function Main({ cfg, onSave }: { cfg: AppConfig; onSave: (c: AppConfig) => void }) {
-  const [tab, setTab] = useState<Tab>('dashboard');
+  const [tab, setTab] = useState<Tab>('home');
+  const [metric, setMetric] = useState<Metric>('temperature');
   const state = useDevice(cfg);
+  const activeAlerts = SENSORS.filter((s) => {
+    const st = statusOf(state.latest?.[s.metric], state.thresholds[s.metric]);
+    return st === 'low' || st === 'high';
+  }).length;
+
+  const tabs = [
+    { key: 'home', label: 'Inicio', Icon: IconHome },
+    { key: 'history', label: 'Historial', Icon: IconChart },
+    { key: 'alerts', label: 'Alertas', Icon: IconBell, badge: activeAlerts },
+    { key: 'settings', label: 'Ajustes', Icon: IconSettings },
+  ] as const;
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
-      <View style={styles.header}>
-        <Text style={styles.title}>{state.device?.name ?? 'AQUA SENSE'}</Text>
-        <View style={[styles.dot, { backgroundColor: state.online ? '#5BC236' : '#C8C8C8' }]} />
-        <Text style={styles.status}>{state.online ? 'En línea' : 'Desconectado'}</Text>
-      </View>
-
-      <View style={{ flex: 1 }}>
-        {tab === 'dashboard' && <DashboardScreen state={state} demo={cfg.demo} />}
-        {tab === 'history' && <HistoryScreen cfg={cfg} thresholds={state.thresholds} />}
-        {tab === 'settings' && <SettingsScreen cfg={cfg} onSave={(c) => { onSave(c); setTab('dashboard'); }} />}
+    <View style={[styles.root, { backgroundColor: tab === 'home' ? colors.forest : colors.bg }]}>
+      <StatusBar style={tab === 'home' ? 'light' : 'dark'} />
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        {tab === 'home' && (
+          <HomeScreen state={state} demo={cfg.demo} onOpenMetric={(m) => { setMetric(m); setTab('history'); }} />
+        )}
+        {tab === 'history' && <HistoryScreen cfg={cfg} thresholds={state.thresholds} metric={metric} onMetric={setMetric} />}
+        {tab === 'alerts' && <AlertsScreen cfg={cfg} />}
+        {tab === 'settings' && (
+          <SettingsScreen
+            cfg={cfg}
+            thresholds={state.thresholds}
+            onSaveThresholds={state.saveThresholds}
+            onSave={(c) => { onSave(c); setTab('home'); }}
+          />
+        )}
       </View>
 
       <View style={styles.tabbar}>
-        {([
-          ['dashboard', '🌱', 'Panel'],
-          ['history', '📈', 'Historial'],
-          ['settings', '⚙️', 'Ajustes'],
-        ] as const).map(([key, icon, label]) => (
-          <Pressable key={key} style={styles.tabItem} onPress={() => setTab(key)}>
-            <Text style={styles.tabIcon}>{icon}</Text>
-            <Text style={[styles.tabLabel, tab === key && styles.tabLabelOn]}>{label}</Text>
-          </Pressable>
-        ))}
+        {tabs.map(({ key, label, Icon, ...rest }) => {
+          const on = tab === key;
+          const badge = 'badge' in rest ? rest.badge : 0;
+          return (
+            <Pressable key={key} style={styles.tabItem} onPress={() => setTab(key)}>
+              <View style={[styles.tabIcon, on && { backgroundColor: colors.leafSoft }]}>
+                <Icon size={22} color={on ? colors.forest : colors.textMuted} />
+                {badge > 0 && (
+                  <View style={styles.badge}><Text style={styles.badgeText}>{badge}</Text></View>
+                )}
+              </View>
+              <Text style={[styles.tabLabel, on && styles.tabLabelOn]}>{label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FAFAFA', paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight : 0 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12 },
-  title: { fontSize: 24, fontWeight: '700', color: '#222' },
-  dot: { width: 10, height: 10, borderRadius: 5, marginLeft: 10 },
-  status: { marginLeft: 6, color: '#888', fontSize: 12 },
-  tabbar: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#EEE', backgroundColor: '#fff', paddingBottom: 6 },
-  tabItem: { flex: 1, alignItems: 'center', paddingVertical: 8 },
-  tabIcon: { fontSize: 20 },
-  tabLabel: { fontSize: 11, color: '#888', marginTop: 2 },
-  tabLabelOn: { color: '#2E9E2E', fontWeight: '600' },
+  root: { flex: 1, paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight : Platform.OS === 'ios' ? 50 : 0 },
+  tabbar: { flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line,
+    paddingBottom: Platform.OS === 'ios' ? 24 : 8, paddingTop: 6 },
+  tabItem: { flex: 1, alignItems: 'center' },
+  tabIcon: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: 14 },
+  tabLabel: { fontSize: 11, color: colors.textMuted, marginTop: 2, fontWeight: '600' },
+  tabLabelOn: { color: colors.forest },
+  badge: { position: 'absolute', top: -2, right: 6, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: colors.bad,
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  badgeText: { color: '#fff', fontSize: 10, fontWeight: '800' },
 });

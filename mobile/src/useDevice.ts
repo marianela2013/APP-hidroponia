@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
-import { api, Device, Reading, Thresholds } from './api';
+import { api, Device, HistoryPoint, Reading, Thresholds } from './api';
 import type { AppConfig } from './config';
-import { DEMO_THRESHOLDS, demoDevice, demoReading } from './demo';
+import { DEMO_THRESHOLDS, demoDevice, demoHistory, demoReading, setDemoThresholds } from './demo';
+
+const MAX_RECENT = 40; // puntos para las mini-gráficas de tendencia
+type Point = HistoryPoint;
+const toPoint = (r: Reading): Point => ({ ...r, t: r.recorded_at });
 
 const OFFLINE_AFTER_MS = 30_000; // sin datos por 30 s => sistema desconectado
 
@@ -13,6 +17,8 @@ export function useDevice(cfg: AppConfig) {
   const [error, setError] = useState<string | null>(null);
   const [socketConnected, setSocketConnected] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [recent, setRecent] = useState<Point[]>([]);
+  const pushRecent = (p: Point) => setRecent((arr) => [...arr.slice(-(MAX_RECENT - 1)), p]);
 
   const refresh = useCallback(async () => {
     if (cfg.demo) return;
@@ -22,6 +28,7 @@ export function useDevice(cfg: AppConfig) {
       setLatest(data.latest);
       setThresholds(data.thresholds);
       setError(null);
+      api.getHistory(cfg, 1).then((h) => setRecent(h.slice(-MAX_RECENT))).catch(() => {});
     } catch (e: any) {
       setError(`No se pudo conectar al servidor (${e.message})`);
     }
@@ -32,9 +39,12 @@ export function useDevice(cfg: AppConfig) {
     let pump = false;
     setThresholds(DEMO_THRESHOLDS);
     setError(null);
+    setRecent(demoHistory(1).slice(-MAX_RECENT));
     const push = () => {
       setDevice((d) => { pump = d?.pumpOn ?? pump; return demoDevice(pump); });
-      setLatest(demoReading(pump));
+      const r = demoReading(pump);
+      setLatest(r);
+      pushRecent(toPoint(r));
       setNow(Date.now());
     };
     push();
@@ -54,6 +64,7 @@ export function useDevice(cfg: AppConfig) {
     socket.on('disconnect', () => setSocketConnected(false));
     socket.on('reading', (r: Reading) => {
       setLatest(r);
+      pushRecent(toPoint(r));
       setDevice((d) => (d ? { ...d, lastSeenAt: r.recorded_at } : d));
     });
     socket.on('device', (d: Device) => setDevice(d));
@@ -78,7 +89,16 @@ export function useDevice(cfg: AppConfig) {
     [cfg],
   );
 
+  const saveThresholds = useCallback(
+    async (th: Thresholds) => {
+      if (cfg.demo) setDemoThresholds(th);
+      else await api.setThresholds(cfg, th);
+      setThresholds((old) => ({ ...old, ...th }));
+    },
+    [cfg],
+  );
+
   const online = !!device?.lastSeenAt && now - new Date(device.lastSeenAt).getTime() < OFFLINE_AFTER_MS;
 
-  return { device, latest, thresholds, error, online, socketConnected, setPump, refresh };
+  return { device, latest, recent, thresholds, error, online, socketConnected, setPump, refresh, saveThresholds };
 }

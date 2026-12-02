@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "author": "AquaSense - ESPOCH",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht", "top": -150, "left": -140, "attrs": { "temperature": "26", "humidity": "62" } },
+    { "type": "wokwi-ds18b20", "id": "ds", "top": -140, "left": 160, "attrs": { "temperature": "21" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": -60, "left": 220, "rotate": 90, "attrs": { "value": "4700" } },
+    { "type": "wokwi-potentiometer", "id": "potPH", "top": 140, "left": -220, "attrs": { "label": "pH" } },
+    { "type": "wokwi-potentiometer", "id": "potEC", "top": 240, "left": -220, "attrs": { "label": "EC" } },
+    { "type": "wokwi-relay-module", "id": "relay", "top": 160, "left": 200, "attrs": {} },
+    { "type": "wokwi-led", "id": "led", "top": 120, "left": 360, "attrs": { "color": "blue", "label": "Bomba" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 200, "left": 360, "rotate": 90, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "dht:VCC", "esp:3V3", "red", [] ],
+    [ "dht:GND", "esp:GND.1", "black", [] ],
+    [ "dht:SDA", "esp:4", "green", [] ],
+    [ "ds:VCC", "esp:3V3", "red", [] ],
+    [ "ds:GND", "esp:GND.2", "black", [] ],
+    [ "ds:DQ", "esp:5", "orange", [] ],
+    [ "r1:1", "ds:DQ", "orange", [] ],
+    [ "r1:2", "esp:3V3", "red", [] ],
+    [ "potPH:VCC", "esp:3V3", "red", [] ],
+    [ "potPH:GND", "esp:GND.1", "black", [] ],
+    [ "potPH:SIG", "esp:34", "purple", [] ],
+    [ "potEC:VCC", "esp:3V3", "red", [] ],
+    [ "potEC:GND", "esp:GND.1", "black", [] ],
+    [ "potEC:SIG", "esp:35", "green", [] ],
+    [ "relay:VCC", "esp:5V", "red", [] ],
+    [ "relay:GND", "esp:GND.2", "black", [] ],
+    [ "relay:IN", "esp:26", "blue", [] ],
+    [ "led:A", "esp:27", "blue", [] ],
+    [ "led:C", "r2:1", "black", [] ],
+    [ "r2:2", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}

@@ -1,6 +1,6 @@
 // Modo demostración: genera datos simulados en el propio celular.
 // Sirve para mostrar la app sin tener todavía el servidor publicado.
-import type { Device, HistoryPoint, Reading, Thresholds } from './api';
+import type { AlertRow, Device, HistoryPoint, Metric, Reading, Thresholds } from './api';
 
 const wave = (t: number, period: number) => Math.sin((t / period) * 2 * Math.PI);
 const noise = (a: number) => (Math.random() - 0.5) * a;
@@ -12,12 +12,12 @@ function sample(t: number) {
     temperature: r(25 + 3 * wave(h, 24) + noise(0.6)),
     humidity: r(62 - 8 * wave(h, 24) + noise(1.5)),
     water_temp: r(21 + 1.2 * wave(h, 24) + noise(0.2)),
-    ph: r(6.0 + 0.35 * wave(h, 9) + noise(0.08), 2),
+    ph: r(6.1 + 0.5 * wave(h, 2) + noise(0.06), 2), // a ratos supera 6.5 para mostrar alertas
     ec: r(1.7 + 0.3 * wave(h, 13) + noise(0.05), 2),
   };
 }
 
-export const DEMO_THRESHOLDS: Thresholds = {
+export let DEMO_THRESHOLDS: Thresholds = {
   temperature: { min: 18, max: 30 },
   humidity: { min: 50, max: 80 },
   water_temp: { min: 18, max: 24 },
@@ -38,5 +38,24 @@ export function demoHistory(hours: number): HistoryPoint[] {
   const now = Date.now();
   const out: HistoryPoint[] = [];
   for (let t = now - hours * 3_600_000; t <= now; t += step) out.push({ t: new Date(t).toISOString(), ...sample(t) });
+  return out;
+}
+
+export function setDemoThresholds(th: Thresholds) {
+  DEMO_THRESHOLDS = { ...DEMO_THRESHOLDS, ...th };
+}
+
+export function demoAlerts(hours: number): AlertRow[] {
+  const out: AlertRow[] = [];
+  for (const p of demoHistory(hours).reverse()) {
+    for (const m of Object.keys(DEMO_THRESHOLDS) as Metric[]) {
+      const v = p[m];
+      const th = DEMO_THRESHOLDS[m];
+      if (typeof v !== 'number' || !th) continue;
+      if ((th.min != null && v < th.min) || (th.max != null && v > th.max)) {
+        out.push({ t: p.t, metric: m, value: v, min: th.min, max: th.max });
+      }
+    }
+  }
   return out;
 }

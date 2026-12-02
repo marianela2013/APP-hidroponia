@@ -1,11 +1,12 @@
-# AquaSense 🌱: monitoreo de un sistema hidropónico (v1)
+# AquaSense 🌱: monitoreo de un sistema hidropónico (v2)
 
 Esta es nuestra propia plataforma para reemplazar a Blynk, sin límite de datos por mes.
 Hay **una sola base de código** para tres destinos: **APK de Android, iOS y página web** (la "plataforma" para la computadora).
 
 ```
- ESP32 + sensores ──HTTPS POST cada 30 s──▶  API Node.js  ──▶  PostgreSQL
- (cualquier WiFi con internet)               (servidor en la nube)
+ ESP32 real  ─┐
+              ├─HTTPS POST──▶  API Node.js  ──▶  PostgreSQL
+ Wokwi (sim) ─┘                (servidor en la nube)
                                                  │  WebSocket (tiempo real)
                                                  ▼
                                    App React Native / Expo
@@ -16,8 +17,9 @@ Hay **una sola base de código** para tres destinos: **APK de Android, iOS y pá
 |-------------|------------------------------------------------------------------------|
 | `backend/`  | API REST + WebSocket (Express + Socket.IO) con PostgreSQL               |
 | `mobile/`   | App híbrida con Expo (React Native + TypeScript)                       |
-| `firmware/` | Programa del ESP32 que envía los datos y obedece la orden de la bomba   |
-| `docs/`     | Capturas de la v1                                                      |
+| `firmware/` | Programa del ESP32 real que envía los datos y obedece la orden de la bomba |
+| `wokwi/`    | El mismo sistema simulado en [Wokwi](https://wokwi.com), para probar sin hardware |
+| `docs/`     | Capturas de la app                                                     |
 
 ## Tecnologías elegidas y por qué
 
@@ -25,6 +27,29 @@ Hay **una sola base de código** para tres destinos: **APK de Android, iOS y pá
 - **PostgreSQL**: es una base de datos profesional y gratuita. Es mejor opción que el "Excel online" para guardar series de tiempo y para consultar historiales.
 - **Node.js + Socket.IO**: el ESP32 manda los datos por HTTP (es lo más simple de programar) y el servidor los reenvía al instante a todas las apps abiertas.
 - **Hosting sugerido (con plan gratuito para empezar)**: la base de datos en [Neon](https://neon.tech) o Supabase (PostgreSQL administrado) y la API en [Render](https://render.com) o Railway. Así el ESP32 puede estar en cualquier red WiFi con internet.
+
+## Funciones de la app (v2, diseño propio)
+
+| Pantalla | Qué muestra |
+|---|---|
+| **Inicio** | Anillo de "salud del cultivo" (porcentaje de sensores en rango), una tarjeta por sensor con su valor, estado (Óptimo/Bajo/Alto), zona óptima y tendencia reciente, y el botón de la bomba |
+| **Historial** | Gráfica por sensor (6 h, 24 h o 7 días) con la zona óptima sombreada y puntos rojos donde salió de rango; mínimo, promedio, máximo y % de tiempo en rango; descarga a Excel |
+| **Alertas** | Cada vez que un parámetro salió de su rango: cuándo empezó, cuándo terminó y el valor pico |
+| **Ajustes** | Editar los rangos óptimos, el modo demostración y la conexión al servidor |
+
+Cuando un valor sale de su rango, la tarjeta se pone **en rojo** y aparece un número en la pestaña de Alertas.
+
+![Inicio](docs/v2-inicio.png)
+
+## Simular el sistema en Wokwi (sin hardware)
+
+[Wokwi](https://wokwi.com) simula el ESP32 con sus sensores y se conecta a internet de verdad. Los datos simulados viajan a nuestro servidor, se guardan en PostgreSQL y aparecen en la app, igual que con el sistema real.
+
+1. Publica el servidor (sección *Publicar el servidor* más abajo). Wokwi necesita una URL pública; `localhost` no le sirve.
+2. En wokwi.com, crea un proyecto **ESP32** y reemplaza sus archivos por los de la carpeta `wokwi/`: `sketch.ino`, `diagram.json` y `libraries.txt`.
+3. En `sketch.ino`, cambia `SERVER_URL` por la URL de tu servidor y `DEVICE_KEY` por la clave del dispositivo.
+4. Presiona ▶. Haz clic en el DHT22, el DS18B20 o los potenciómetros de pH y EC para cambiar sus valores; la app se actualiza sola. Si llevas el pH por encima de 6.5, la app lo marca en rojo.
+5. El LED azul representa la bomba: se enciende cuando la activas desde la app.
 
 ## Sensores (según los requisitos del ingeniero)
 
@@ -92,10 +117,13 @@ Para iOS se necesita una cuenta de Apple Developer (`eas build -p ios --profile 
 
 ## Publicar el servidor (para que funcione desde cualquier red)
 
-1. Crea una base de datos en Neon y copia la `DATABASE_URL`.
-2. En Render, crea un *Web Service* apuntando a la carpeta `backend/`. El comando de build es `npm install && npm run migrate` y el de inicio es `npm start`. Variables de entorno: `DATABASE_URL`, `DATABASE_SSL=true` y `APP_TOKEN`.
-3. Pon esa URL en `SERVER_URL` del firmware y en Ajustes de la app.
-4. **Cambia** la `device_key` del dispositivo (tabla `devices`) y el `APP_TOKEN`.
+**Opción fácil (Render Blueprint):**
+1. Crea una cuenta gratuita en [render.com](https://render.com) entrando con tu GitHub.
+2. Ve a **New → Blueprint**, elige este repositorio y confirma. Render lee `render.yaml` y crea la base de datos PostgreSQL y la API.
+3. Cuando termine, abre el servicio `aquasense-api`. Su URL (por ejemplo `https://aquasense-api.onrender.com`) va en `SERVER_URL` de Wokwi o del firmware, y en Ajustes de la app.
+4. En la pestaña **Environment** del servicio están el `APP_TOKEN` (para la app) y la `DEVICE_KEY` (para el ESP32 o Wokwi), ambos generados automáticamente.
+
+> En el plan gratuito, Render apaga el servidor tras 15 minutos sin uso y tarda unos 50 segundos en despertar. Además, la base de datos gratuita de Render caduca a los 30 días; para algo permanente, usa [Neon](https://neon.tech) y pon su `DATABASE_URL` con `DATABASE_SSL=true`.
 
 ## API
 
@@ -104,6 +132,7 @@ Para iOS se necesita una cuenta de Apple Developer (`eas build -p ios --profile 
 | POST | `/api/devices/:id/readings` | ESP32 (`X-Device-Key`) | Guarda una lectura y responde `{ "pump": true/false }` |
 | GET | `/api/devices/:id` | App (`Bearer`) | Dispositivo, última lectura y rangos |
 | GET | `/api/devices/:id/history?hours=24` | App | Promedios para las gráficas |
+| GET | `/api/devices/:id/alerts?hours=24` | App | Lecturas fuera de rango |
 | POST | `/api/devices/:id/pump` | App | `{ "on": true }` enciende la bomba |
 | PUT | `/api/devices/:id/thresholds` | App | Cambia los rangos |
 | GET | `/api/devices/:id/export.csv?hours=168&token=...` | App | Descarga los datos para abrirlos en Excel |

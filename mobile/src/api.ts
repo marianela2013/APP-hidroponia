@@ -48,11 +48,19 @@ async function request<T>(cfg: AppConfig, path: string, init?: RequestInit): Pro
   return res.json() as Promise<T>;
 }
 
+export type AlertRow = { t: string; metric: Metric; value: number; min: number | null; max: number | null };
+
 export const api = {
   getDevice: (cfg: AppConfig) =>
     request<{ device: Device; latest: Reading | null; thresholds: Thresholds }>(cfg, `/api/devices/${cfg.deviceId}`),
   getHistory: (cfg: AppConfig, hours: number) =>
     request<HistoryPoint[]>(cfg, `/api/devices/${cfg.deviceId}/history?hours=${hours}`),
+  getAlerts: (cfg: AppConfig, hours: number) =>
+    request<AlertRow[]>(cfg, `/api/devices/${cfg.deviceId}/alerts?hours=${hours}`),
+  setThresholds: (cfg: AppConfig, th: Thresholds) =>
+    request<{ ok: boolean }>(cfg, `/api/devices/${cfg.deviceId}/thresholds`, { method: 'PUT', body: JSON.stringify(th) }),
+  exportUrl: (cfg: AppConfig, hours: number) =>
+    `${cfg.serverUrl.replace(/\/$/, '')}/api/devices/${cfg.deviceId}/export.csv?hours=${hours}&token=${encodeURIComponent(cfg.appToken)}`,
   setPump: (cfg: AppConfig, on: boolean) =>
     request<Device>(cfg, `/api/devices/${cfg.deviceId}/pump`, { method: 'POST', body: JSON.stringify({ on }) }),
 };

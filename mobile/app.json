@@ -2,7 +2,7 @@
   "expo": {
     "name": "AquaSense",
     "slug": "aquasense",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,13 +12,14 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E8F5E9",
+        "backgroundColor": "#0E3B2E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "ec.edu.espoch.aquasense"
+      "package": "ec.edu.espoch.aquasense",
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -32,6 +33,9 @@
           }
         }
       ]
-    ]
+    ],
+    "splash": {
+      "backgroundColor": "#0E3B2E"
+    }
   }
 }

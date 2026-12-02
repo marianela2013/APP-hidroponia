@@ -103,6 +103,24 @@ app.get('/api/devices/:id/history', requireApp, async (req, res) => {
   res.json(rows);
 });
 
+// Alertas: lecturas fuera del rango óptimo en las últimas ?hours=24
+app.get('/api/devices/:id/alerts', requireApp, async (req, res) => {
+  const hours = Math.min(Math.max(Number(req.query.hours) || 24, 1), 24 * 30);
+  const values = METRICS.map((m) => `('${m}', r.${m})`).join(', ');
+  const { rows } = await query(
+    `SELECT r.recorded_at AS t, v.metric, v.value, th.min_value AS min, th.max_value AS max
+       FROM readings r
+       CROSS JOIN LATERAL (VALUES ${values}) AS v(metric, value)
+       JOIN thresholds th ON th.device_id = r.device_id AND th.metric = v.metric
+      WHERE r.device_id = $1 AND r.recorded_at > now() - make_interval(hours => $2)
+        AND v.value IS NOT NULL
+        AND ((th.min_value IS NOT NULL AND v.value < th.min_value) OR (th.max_value IS NOT NULL AND v.value > th.max_value))
+      ORDER BY r.recorded_at DESC
+      LIMIT 500`,
+    [req.params.id, hours]);
+  res.json(rows);
+});
+
 app.post('/api/devices/:id/pump', requireApp, async (req, res) => {
   const body = z.object({ on: z.boolean() }).safeParse(req.body);
   if (!body.success) return res.status(400).json({ error: 'Se espera { "on": true|false }' });
@@ -114,7 +132,7 @@ app.post('/api/devices/:id/pump', requireApp, async (req, res) => {
 });
 
 app.put('/api/devices/:id/thresholds', requireApp, async (req, res) => {
-  const body = z.record(z.enum(METRICS), z.object({ min: num, max: num })).safeParse(req.body);
+  const body = z.partialRecord(z.enum(METRICS), z.object({ min: num, max: num })).safeParse(req.body);
   if (!body.success) return res.status(400).json({ error: body.error.issues });
   for (const [metric, { min, max }] of Object.entries(body.data)) {
     await query(
