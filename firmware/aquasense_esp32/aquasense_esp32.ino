@@ -33,8 +33,8 @@ const char* DEVICE_KEY    = "cambia-esta-clave";                   // igual que 
 const unsigned long SEND_EVERY_MS = 30UL * 1000;                   // cada 30 s (sin límite mensual)
 
 // ---------- Pines ----------
-#define PIN_DHT    4
-#define PIN_DS18B20 5
+#define PIN_DHT     15   // mismos pines que el proyecto AquaCycle AI
+#define PIN_DS18B20 4
 #define PIN_PH     34   // ADC1 (los ADC2 no funcionan con WiFi activo)
 #define PIN_EC     35   // ADC1
 #define PIN_RELAY  26

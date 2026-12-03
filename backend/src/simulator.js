@@ -6,8 +6,8 @@ const jitter = (base, amp) => Math.round((base + (Math.random() - 0.5) * amp) * 
 
 async function send() {
   const body = {
-    temperature: jitter(26, 3), humidity: jitter(62, 8), water_temp: jitter(21, 2),
-    ph: jitter(6.1, 0.8), ec: jitter(1.6, 0.5), pump_state: pump,
+    temperature: jitter(26, 3), humidity: jitter(70, 10), water_temp: jitter(24, 2),
+    ph: jitter(6.9, 1.4), ec: jitter(1.2, 0.6), pump_state: pump,
   };
   try {
     const res = await fetch(`${url}/api/devices/${id}/readings`, {

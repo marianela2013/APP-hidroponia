@@ -113,7 +113,7 @@ export function SettingsScreen({ cfg, onSave, thresholds, onSaveThresholds }: Pr
         {saved && <Text style={[styles.msg, { color: colors.ok }]}>✔ Guardado. Reconectando…</Text>}
       </View>
 
-      <Text style={styles.version}>AquaSense v2.0.0 · ESPOCH</Text>
+      <Text style={styles.version}>AquaSense v2.1.0 · ESPOCH</Text>
     </ScrollView>
   );
 }

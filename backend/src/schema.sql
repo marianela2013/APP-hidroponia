@@ -44,11 +44,11 @@ INSERT INTO devices (id, name, device_key)
 VALUES ('aquasense-01', 'AQUA SENSE', 'cambia-esta-clave')
 ON CONFLICT (id) DO NOTHING;
 
+-- Rangos del proyecto AquaCycle AI (compatibles con peces y plantas)
 INSERT INTO thresholds (device_id, metric, min_value, max_value) VALUES
-  ('aquasense-01', 'temperature', 18, 30),
-  ('aquasense-01', 'humidity',    50, 80),
-  ('aquasense-01', 'water_temp',  18, 24),
-  ('aquasense-01', 'ph',          5.5, 6.5),
-  ('aquasense-01', 'ec',          1.2, 2.4),
-  ('aquasense-01', 'water_level', 30, 100)
+  ('aquasense-01', 'temperature', 15, 35),
+  ('aquasense-01', 'humidity',    40, 90),
+  ('aquasense-01', 'water_temp',  18, 30),
+  ('aquasense-01', 'ph',          6.0, 7.5),
+  ('aquasense-01', 'ec',          0.5, 2.0)
 ON CONFLICT DO NOTHING;

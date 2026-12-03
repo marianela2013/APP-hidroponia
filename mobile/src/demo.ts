@@ -10,19 +10,19 @@ function sample(t: number) {
   const h = t / 3_600_000; // horas
   return {
     temperature: r(25 + 3 * wave(h, 24) + noise(0.6)),
-    humidity: r(62 - 8 * wave(h, 24) + noise(1.5)),
-    water_temp: r(21 + 1.2 * wave(h, 24) + noise(0.2)),
-    ph: r(6.1 + 0.5 * wave(h, 2) + noise(0.06), 2), // a ratos supera 6.5 para mostrar alertas
-    ec: r(1.7 + 0.3 * wave(h, 13) + noise(0.05), 2),
+    humidity: r(70 - 10 * wave(h, 24) + noise(1.5)),
+    water_temp: r(24 + 1.5 * wave(h, 24) + noise(0.2)),
+    ph: r(6.9 + 0.7 * wave(h, 2) + noise(0.06), 2), // a ratos supera 7.5 para mostrar alertas
+    ec: r(1.25 + 0.4 * wave(h, 13) + noise(0.05), 2),
   };
 }
 
 export let DEMO_THRESHOLDS: Thresholds = {
-  temperature: { min: 18, max: 30 },
-  humidity: { min: 50, max: 80 },
-  water_temp: { min: 18, max: 24 },
-  ph: { min: 5.5, max: 6.5 },
-  ec: { min: 1.2, max: 2.4 },
+  temperature: { min: 15, max: 35 },
+  humidity: { min: 40, max: 90 },
+  water_temp: { min: 18, max: 30 },
+  ph: { min: 6.0, max: 7.5 },
+  ec: { min: 0.5, max: 2.0 },
 };
 
 export const demoDevice = (pumpOn: boolean): Device => ({

@@ -1,41 +1,353 @@
 {
   "version": 1,
-  "author": "AquaSense - ESPOCH",
+  "author": "AquaCycle AI - ESPOCH Sede Morona Santiago · versión AquaSense",
   "editor": "wokwi",
   "parts": [
-    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
-    { "type": "wokwi-dht22", "id": "dht", "top": -150, "left": -140, "attrs": { "temperature": "26", "humidity": "62" } },
-    { "type": "wokwi-ds18b20", "id": "ds", "top": -140, "left": 160, "attrs": { "temperature": "21" } },
-    { "type": "wokwi-resistor", "id": "r1", "top": -60, "left": 220, "rotate": 90, "attrs": { "value": "4700" } },
-    { "type": "wokwi-potentiometer", "id": "potPH", "top": 140, "left": -220, "attrs": { "label": "pH" } },
-    { "type": "wokwi-potentiometer", "id": "potEC", "top": 240, "left": -220, "attrs": { "label": "EC" } },
-    { "type": "wokwi-relay-module", "id": "relay", "top": 160, "left": 200, "attrs": {} },
-    { "type": "wokwi-led", "id": "led", "top": 120, "left": 360, "attrs": { "color": "blue", "label": "Bomba" } },
-    { "type": "wokwi-resistor", "id": "r2", "top": 200, "left": 360, "rotate": 90, "attrs": { "value": "220" } }
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd2004",
+      "id": "lcd",
+      "top": -265,
+      "left": -60,
+      "attrs": {
+        "pins": "i2c"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_ph",
+      "top": 200,
+      "left": -330,
+      "attrs": {
+        "value": "512"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_ec",
+      "top": 200,
+      "left": -220,
+      "attrs": {
+        "value": "256"
+      }
+    },
+    {
+      "type": "board-ds18b20",
+      "id": "ds18",
+      "top": 40,
+      "left": -230,
+      "attrs": {
+        "temperature": "25"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_ds",
+      "top": 10,
+      "left": -170,
+      "rotate": 90,
+      "attrs": {
+        "value": "4700"
+      }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht",
+      "top": -105,
+      "left": -235,
+      "attrs": {
+        "temperature": "24",
+        "humidity": "72"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_ok",
+      "top": 30,
+      "left": 230,
+      "attrs": {
+        "color": "green",
+        "label": "OK"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_ok",
+      "top": 105,
+      "left": 195,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_alarma",
+      "top": 30,
+      "left": 290,
+      "attrs": {
+        "color": "red",
+        "label": "Alarma"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_alarma",
+      "top": 105,
+      "left": 255,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 30,
+      "left": 360,
+      "attrs": {
+        "volume": "0.3"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "rele_bomba",
+      "top": 170,
+      "left": 210,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_bomba",
+      "top": 30,
+      "left": 430,
+      "attrs": {
+        "color": "blue",
+        "label": "Bomba"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_bomba",
+      "top": 105,
+      "left": 395,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    }
   ],
   "connections": [
-    [ "esp:TX", "$serialMonitor:RX", "", [] ],
-    [ "esp:RX", "$serialMonitor:TX", "", [] ],
-    [ "dht:VCC", "esp:3V3", "red", [] ],
-    [ "dht:GND", "esp:GND.1", "black", [] ],
-    [ "dht:SDA", "esp:4", "green", [] ],
-    [ "ds:VCC", "esp:3V3", "red", [] ],
-    [ "ds:GND", "esp:GND.2", "black", [] ],
-    [ "ds:DQ", "esp:5", "orange", [] ],
-    [ "r1:1", "ds:DQ", "orange", [] ],
-    [ "r1:2", "esp:3V3", "red", [] ],
-    [ "potPH:VCC", "esp:3V3", "red", [] ],
-    [ "potPH:GND", "esp:GND.1", "black", [] ],
-    [ "potPH:SIG", "esp:34", "purple", [] ],
-    [ "potEC:VCC", "esp:3V3", "red", [] ],
-    [ "potEC:GND", "esp:GND.1", "black", [] ],
-    [ "potEC:SIG", "esp:35", "green", [] ],
-    [ "relay:VCC", "esp:5V", "red", [] ],
-    [ "relay:GND", "esp:GND.2", "black", [] ],
-    [ "relay:IN", "esp:26", "blue", [] ],
-    [ "led:A", "esp:27", "blue", [] ],
-    [ "led:C", "r2:1", "black", [] ],
-    [ "r2:2", "esp:GND.2", "black", [] ]
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "lcd:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "lcd:VCC",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "lcd:SDA",
+      "esp:21",
+      "blue",
+      []
+    ],
+    [
+      "lcd:SCL",
+      "esp:22",
+      "purple",
+      []
+    ],
+    [
+      "pot_ph:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pot_ph:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "pot_ph:SIG",
+      "esp:34",
+      "green",
+      []
+    ],
+    [
+      "pot_ec:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pot_ec:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "pot_ec:SIG",
+      "esp:35",
+      "green",
+      []
+    ],
+    [
+      "ds18:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "ds18:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ds18:DQ",
+      "esp:4",
+      "yellow",
+      []
+    ],
+    [
+      "r_ds:1",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "r_ds:2",
+      "ds18:DQ",
+      "yellow",
+      []
+    ],
+    [
+      "dht:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "dht:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "dht:SDA",
+      "esp:15",
+      "green",
+      []
+    ],
+    [
+      "led_ok:A",
+      "r_ok:1",
+      "green",
+      []
+    ],
+    [
+      "r_ok:2",
+      "esp:25",
+      "green",
+      []
+    ],
+    [
+      "led_ok:C",
+      "esp:GND.3",
+      "black",
+      []
+    ],
+    [
+      "led_alarma:A",
+      "r_alarma:1",
+      "red",
+      []
+    ],
+    [
+      "r_alarma:2",
+      "esp:14",
+      "red",
+      []
+    ],
+    [
+      "led_alarma:C",
+      "esp:GND.3",
+      "black",
+      []
+    ],
+    [
+      "buzzer:1",
+      "esp:GND.3",
+      "black",
+      []
+    ],
+    [
+      "buzzer:2",
+      "esp:13",
+      "magenta",
+      []
+    ],
+    [
+      "rele_bomba:VCC",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "rele_bomba:GND",
+      "esp:GND.3",
+      "black",
+      []
+    ],
+    [
+      "rele_bomba:IN",
+      "esp:26",
+      "orange",
+      []
+    ],
+    [
+      "led_bomba:A",
+      "r_bomba:1",
+      "blue",
+      []
+    ],
+    [
+      "r_bomba:2",
+      "esp:27",
+      "blue",
+      []
+    ],
+    [
+      "led_bomba:C",
+      "esp:GND.3",
+      "black",
+      []
+    ]
   ],
   "dependencies": {}
 }

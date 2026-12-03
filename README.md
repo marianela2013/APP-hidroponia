@@ -43,23 +43,24 @@ Cuando un valor sale de su rango, la tarjeta se pone **en rojo** y aparece un n�
 
 ## Simular el sistema en Wokwi (sin hardware)
 
-[Wokwi](https://wokwi.com) simula el ESP32 con sus sensores y se conecta a internet de verdad. Los datos simulados viajan a nuestro servidor, se guardan en PostgreSQL y aparecen en la app, igual que con el sistema real.
+La carpeta `wokwi/` contiene el proyecto **AquaCycle AI** de la ingeniera, adaptado para enviar los datos a nuestra plataforma **en lugar de a Blynk**. Mantiene los mismos sensores, pines, rangos, pantalla LCD 20x4, LEDs de OK y alarma y zumbador, y suma un relé con un LED azul para la bomba (GPIO26/27).
 
 1. Publica el servidor (sección *Publicar el servidor* más abajo). Wokwi necesita una URL pública; `localhost` no le sirve.
-2. En wokwi.com, crea un proyecto **ESP32** y reemplaza sus archivos por los de la carpeta `wokwi/`: `sketch.ino`, `diagram.json` y `libraries.txt`.
+2. En wokwi.com, crea un proyecto **nuevo** de ESP32 y pega los tres archivos de `wokwi/`: `sketch.ino`, `diagram.json` y `libraries.txt`. No modifiques el proyecto original de la ingeniera.
 3. En `sketch.ino`, cambia `SERVER_URL` por la URL de tu servidor y `DEVICE_KEY` por la clave del dispositivo.
-4. Presiona ▶. Haz clic en el DHT22, el DS18B20 o los potenciómetros de pH y EC para cambiar sus valores; la app se actualiza sola. Si llevas el pH por encima de 6.5, la app lo marca en rojo.
-5. El LED azul representa la bomba: se enciende cuando la activas desde la app.
+4. Presiona ▶. En la esquina superior derecha del LCD aparece `*` si el último envío funcionó, `!` si falló y `-` si no hay servidor configurado.
+5. Mueve los potenciómetros de pH y EC, o haz clic en el DHT22 o el DS18B20, para cambiar los valores. La app se actualiza en unos 10 segundos y marca en rojo lo que salga de rango.
+6. Enciende la bomba desde la app: en el siguiente envío se prende el LED azul y en el LCD aparece `B:ON`.
 
 ## Sensores (según los requisitos del ingeniero)
 
 | Variable              | Campo JSON    | Rango por defecto | Sensor sugerido |
 |-----------------------|---------------|-------------------|-----------------|
-| Temperatura ambiente  | `temperature` | 18–30 °C          | DHT22           |
-| Humedad               | `humidity`    | 50–80 %           | DHT22           |
-| Temperatura del agua  | `water_temp`  | 18–24 °C          | DS18B20         |
-| pH                    | `ph`          | 5.5–6.5           | pH analógico    |
-| Conductividad (EC)    | `ec`          | 1.2–2.4 mS/cm     | EC/TDS analógico |
+| Temperatura ambiente  | `temperature` | 15–35 °C          | DHT22           |
+| Humedad               | `humidity`    | 40–90 %           | DHT22           |
+| Temperatura del agua  | `water_temp`  | 18–30 °C          | DS18B20         |
+| pH                    | `ph`          | 6.0–7.5           | pH analógico    |
+| Conductividad (EC)    | `ec`          | 0.5–2.0 mS/cm     | EC/TDS analógico |
 
 Cuando un valor sale de su rango, la app lo muestra en **rojo** junto con un aviso. Los rangos se guardan en la tabla `thresholds` y se pueden cambiar con `PUT /api/devices/:id/thresholds`. Ajústalos al cultivo.
 

@@ -29,7 +29,7 @@ export const METRIC_INFO: Record<Metric, { label: string; unit: string; min: num
   humidity: { label: 'Humedad', unit: '%', min: 0, max: 100 },
   water_temp: { label: 'Temp. agua', unit: '°C', min: 0, max: 40 },
   ph: { label: 'pH', unit: '', min: 0, max: 14 },
-  ec: { label: 'Conductividad', unit: 'mS/cm', min: 0, max: 4 },
+  ec: { label: 'Conductividad', unit: 'mS/cm', min: 0, max: 5 },
   tds: { label: 'TDS', unit: 'ppm', min: 0, max: 2000 },
   water_level: { label: 'Nivel de agua', unit: '%', min: 0, max: 100 },
   light: { label: 'Luz', unit: 'lx', min: 0, max: 50000 },
