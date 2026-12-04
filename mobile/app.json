@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "AquaSense",
-    "slug": "aquasense",
-    "version": "2.1.0",
+    "name": "Hidropónico",
+    "slug": "hidroponico",
+    "version": "2.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "ec.edu.espoch.aquasense"
+      "bundleIdentifier": "ec.edu.espoch.hidroponico"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,8 +18,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "ec.edu.espoch.aquasense",
-      "versionCode": 3
+      "package": "ec.edu.espoch.hidroponico",
+      "versionCode": 4
     },
     "web": {
       "favicon": "./assets/favicon.png"

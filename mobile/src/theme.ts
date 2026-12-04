@@ -1,4 +1,4 @@
-// Sistema de diseño propio de AquaSense
+// Sistema de diseño propio de Hidropónico
 export const colors = {
   forest: '#0E3B2E',      // verde bosque (marca)
   forestSoft: '#155A45',

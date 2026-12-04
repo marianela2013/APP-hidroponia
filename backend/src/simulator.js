@@ -1,6 +1,6 @@
 // Simula el ESP32 enviando datos (útil para probar la app sin hardware).
 // Uso: node src/simulator.js [url] [deviceId] [deviceKey] [segundos]
-const [url = 'http://localhost:3000', id = 'aquasense-01', key = 'cambia-esta-clave', every = '5'] = process.argv.slice(2);
+const [url = 'http://localhost:3000', id = 'hidroponico-01', key = 'cambia-esta-clave', every = '5'] = process.argv.slice(2);
 let pump = false;
 const jitter = (base, amp) => Math.round((base + (Math.random() - 0.5) * amp) * 100) / 100;
 

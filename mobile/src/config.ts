@@ -1,18 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type AppConfig = {
-  serverUrl: string; // p.ej. https://aquasense-api.onrender.com
+  serverUrl: string; // p.ej. https://hidroponico-api.onrender.com
   appToken: string;
   deviceId: string;
   demo: boolean; // true = datos simulados en el celular (sin servidor)
 };
 
-const KEY = 'aquasense:config';
+const KEY = 'hidroponico:config';
 
 export const DEFAULT_CONFIG: AppConfig = {
   serverUrl: 'http://192.168.1.100:3000',
   appToken: 'dev-token',
-  deviceId: 'aquasense-01',
+  deviceId: 'hidroponico-01',
   demo: true,
 };
 

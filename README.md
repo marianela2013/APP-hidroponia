@@ -1,4 +1,4 @@
-# AquaSense 🌱: monitoreo de un sistema hidropónico (v2)
+# Hidropónico 🌱: monitoreo del sistema hidropónico ESPOCH (v2)
 
 Esta es nuestra propia plataforma para reemplazar a Blynk, sin límite de datos por mes.
 Hay **una sola base de código** para tres destinos: **APK de Android, iOS y página web** (la "plataforma" para la computadora).
@@ -90,7 +90,7 @@ cd mobile && npm install && npx expo start
 ```
 - Para la **web**, presiona `w`.
 - Para el **celular**, instala *Expo Go* y escanea el QR. El celular tiene que estar en la misma red WiFi que la computadora.
-- En **Ajustes**, pon la URL del servidor (por ejemplo `http://IP-DE-TU-PC:3000`), el token (`APP_TOKEN` del `.env`) y el ID `aquasense-01`.
+- En **Ajustes**, pon la URL del servidor (por ejemplo `http://IP-DE-TU-PC:3000`), el token (`APP_TOKEN` del `.env`) y el ID `hidroponico-01`.
 
 ## Modo demostración
 
@@ -100,7 +100,7 @@ Para usar el sistema real, ve a **Ajustes**, desactiva el modo demostración, es
 ## Descargar el APK desde GitHub
 
 Cada vez que subes cambios a `main`, GitHub Actions compila el APK automáticamente.
-Para descargarlo, entra a la pestaña **Actions** del repositorio, abre el último run de "APK Android" y baja el archivo **aquasense-apk**, que viene en un zip.
+Para descargarlo, entra a la pestaña **Actions** del repositorio, abre el último run de "APK Android" y baja el archivo **hidroponico-apk**, que viene en un zip.
 
 ## Generar el APK con EAS (alternativa)
 
@@ -121,7 +121,7 @@ Para iOS se necesita una cuenta de Apple Developer (`eas build -p ios --profile 
 **Opción fácil (Render Blueprint):**
 1. Crea una cuenta gratuita en [render.com](https://render.com) entrando con tu GitHub.
 2. Ve a **New → Blueprint**, elige este repositorio y confirma. Render lee `render.yaml` y crea la base de datos PostgreSQL y la API.
-3. Cuando termine, abre el servicio `aquasense-api`. Su URL (por ejemplo `https://aquasense-api.onrender.com`) va en `SERVER_URL` de Wokwi o del firmware, y en Ajustes de la app.
+3. Cuando termine, abre el servicio `hidroponico-api`. Su URL (por ejemplo `https://hidroponico-api.onrender.com`) va en `SERVER_URL` de Wokwi o del firmware, y en Ajustes de la app.
 4. En la pestaña **Environment** del servicio están el `APP_TOKEN` (para la app) y la `DEVICE_KEY` (para el ESP32 o Wokwi), ambos generados automáticamente.
 
 > En el plan gratuito, Render apaga el servidor tras 15 minutos sin uso y tarda unos 50 segundos en despertar. Además, la base de datos gratuita de Render caduca a los 30 días; para algo permanente, usa [Neon](https://neon.tech) y pon su `DATABASE_URL` con `DATABASE_SSL=true`.

@@ -4,7 +4,7 @@ type P = { size?: number; color?: string };
 const base = (size: number) => ({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none' as const });
 const stroke = (color: string) => ({ stroke: color, strokeWidth: 1.9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const });
 
-// Logo AquaSense: gota de agua con una hoja dentro
+// Logo Hidropónico: gota de agua con una hoja dentro
 export function Logo({ size = 36, color = '#3DBE7A' }: P) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">

@@ -177,4 +177,4 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Error interno' });
 });
 
-server.listen(PORT, () => console.log(`AquaSense API escuchando en :${PORT}`));
+server.listen(PORT, () => console.log(`Hidropónico API escuchando en :${PORT}`));

@@ -104,16 +104,16 @@ export function SettingsScreen({ cfg, onSave, thresholds, onSaveThresholds }: Pr
           <Switch value={form.demo} onValueChange={(v) => { setForm({ ...form, demo: v }); setSaved(false); }}
             trackColor={{ true: colors.leaf, false: '#CCD5CF' }} thumbColor="#fff" />
         </View>
-        {field('serverUrl', 'URL del servidor', 'https://aquasense-api.onrender.com')}
+        {field('serverUrl', 'URL del servidor', 'https://hidroponico-api.onrender.com')}
         {field('appToken', 'Token de la app', 'token', true)}
-        {field('deviceId', 'ID del sistema hidropónico', 'aquasense-01')}
+        {field('deviceId', 'ID del sistema hidropónico', 'hidroponico-01')}
         <Pressable style={styles.btn} onPress={() => { onSave(form); setSaved(true); }}>
           <Text style={styles.btnText}>Guardar conexión</Text>
         </Pressable>
         {saved && <Text style={[styles.msg, { color: colors.ok }]}>✔ Guardado. Reconectando…</Text>}
       </View>
 
-      <Text style={styles.version}>AquaSense v2.1.0 · ESPOCH</Text>
+      <Text style={styles.version}>Hidropónico v2.2.0 · ESPOCH</Text>
     </ScrollView>
   );
 }

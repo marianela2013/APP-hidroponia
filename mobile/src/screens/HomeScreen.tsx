@@ -86,7 +86,7 @@ export function HomeScreen({ state, demo, onOpenMetric }: Props) {
         <View style={styles.brandRow}>
           <Logo size={34} />
           <View style={{ flex: 1, marginLeft: 10 }}>
-            <Text style={styles.brand}>AquaSense</Text>
+            <Text style={styles.brand}>Hidropónico</Text>
             <Text style={styles.org}>ESPOCH · Sistema hidropónico</Text>
           </View>
           <View style={[styles.pill, { backgroundColor: online ? 'rgba(61,190,122,0.18)' : 'rgba(255,255,255,0.1)' }]}>

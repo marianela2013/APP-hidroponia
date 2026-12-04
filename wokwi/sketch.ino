@@ -1,12 +1,12 @@
 /*
-  AquaCycle AI + AquaSense – Monitoreo de calidad del agua y ambiente (ESP32)
+  AquaCycle AI + Hidropónico – Monitoreo de calidad del agua y ambiente (ESP32)
   Simulación Wokwi · Versión que envía los datos a NUESTRA plataforma (sin Blynk)
 
   Basado en el proyecto "AquaCycle_Blynk_v2" (ESPOCH Sede Morona Santiago).
   Se mantienen los mismos sensores, pines, rangos, LCD, LEDs y zumbador.
   Cambios:
     - Se quitó Blynk.
-    - Los datos se envían por HTTPS a la API de AquaSense, que los guarda en PostgreSQL
+    - Los datos se envían por HTTPS a la API de Hidropónico, que los guarda en PostgreSQL
       y los muestra en la app (Android / iOS / web) en tiempo real.
     - Se añadió un relé + LED azul para la bomba (GPIO26 / GPIO27), controlada desde la app.
 
@@ -32,9 +32,9 @@
 #include <OneWire.h>
 #include <DallasTemperature.h>
 
-// ------------------------------------------------------------------ Plataforma AquaSense
+// ------------------------------------------------------------------ Plataforma Hidropónico
 const char* SERVER_URL = "https://TU-SERVIDOR.onrender.com";   // URL pública de la API, sin "/" al final
-const char* DEVICE_ID  = "aquasense-01";
+const char* DEVICE_ID  = "hidroponico-01";
 const char* DEVICE_KEY = "cambia-esta-clave";                  // la DEVICE_KEY del servidor
 const unsigned long ENVIO_MS = 10000UL;                        // cada 10 s (sin límite mensual)
 
@@ -49,6 +49,9 @@ const unsigned long ENVIO_MS = 10000UL;                        // cada 10 s (sin
 #define PIN_RELE_BOMBA  26
 #define PIN_LED_BOMBA   27
 
+// true = simulación en Wokwi (red "Wokwi-GUEST", canal 6).
+// false = ESP32 real: pon abajo el nombre y la clave de tu WiFi.
+const bool EN_WOKWI = true;
 const char* WIFI_SSID = "Wokwi-GUEST";
 const char* WIFI_PASS = "";
 
@@ -170,7 +173,7 @@ void enviarSerial() {
   Serial.println(json);
 }
 
-// Envía las lecturas a la API de AquaSense. La respuesta trae el estado deseado de la bomba.
+// Envía las lecturas a la API de Hidropónico. La respuesta trae el estado deseado de la bomba.
 void enviarServidor() {
   if (!usarServidor) return;
   if (WiFi.status() != WL_CONNECTED) { WiFi.reconnect(); ultimoHttp = -1; return; }   // reintenta en el próximo envío
@@ -193,7 +196,7 @@ void enviarServidor() {
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Device-Key", DEVICE_KEY);
   ultimoHttp = http.POST(body);
-  Serial.printf("[AquaSense] POST -> HTTP %d\n", ultimoHttp);
+  Serial.printf("[Hidroponico] POST -> HTTP %d\n", ultimoHttp);
 
   if (ultimoHttp == 200) {
     JsonDocument res;
@@ -201,11 +204,11 @@ void enviarServidor() {
       bool deseado = res["pump"];
       if (deseado != bombaEncendida) {
         ponerBomba(deseado);
-        Serial.printf("[AquaSense] La app ordenó: bomba %s\n", deseado ? "ENCENDIDA" : "APAGADA");
+        Serial.printf("[Hidroponico] La app ordenó: bomba %s\n", deseado ? "ENCENDIDA" : "APAGADA");
       }
     }
   } else if (ultimoHttp == 401) {
-    Serial.println("[AquaSense] Clave del dispositivo incorrecta (revisa DEVICE_KEY).");
+    Serial.println("[Hidroponico] Clave del dispositivo incorrecta (revisa DEVICE_KEY).");
   }
   http.end();
 }
@@ -236,12 +239,12 @@ void setup() {
   usarServidor = strstr(SERVER_URL, "TU-SERVIDOR") == nullptr;
   if (usarServidor) {
     WiFi.mode(WIFI_STA);
-    WiFi.begin(WIFI_SSID, WIFI_PASS, 6);
+    WiFi.begin(WIFI_SSID, WIFI_PASS, EN_WOKWI ? 6 : 0);
     linea(3, " Conectando WiFi...");
     for (int i = 0; i < 40 && WiFi.status() != WL_CONNECTED; i++) delay(250);
     Serial.println(WiFi.status() == WL_CONNECTED ? "[WiFi] Conectado" : "[WiFi] Sin conexión, se reintentará");
   } else {
-    Serial.println("[AquaSense] Sin SERVER_URL: funcionando solo en local (LCD, LEDs y monitor serie).");
+    Serial.println("[Hidroponico] Sin SERVER_URL: funcionando solo en local (LCD, LEDs y monitor serie).");
   }
 
   delay(1500);

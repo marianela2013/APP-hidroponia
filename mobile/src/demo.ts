@@ -26,7 +26,7 @@ export let DEMO_THRESHOLDS: Thresholds = {
 };
 
 export const demoDevice = (pumpOn: boolean): Device => ({
-  id: 'demo', name: 'AQUA SENSE', pumpOn, pumpMode: 'manual', lastSeenAt: new Date().toISOString(),
+  id: 'demo', name: 'HIDROPÓNICO', pumpOn, pumpMode: 'manual', lastSeenAt: new Date().toISOString(),
 });
 
 export const demoReading = (pumpOn: boolean): Reading => ({
