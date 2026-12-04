@@ -1,26 +1,22 @@
-# Despliegue en Render con un clic: https://render.com/deploy
-# Crea la base de datos PostgreSQL y la API de Hidropónico.
-databases:
-  - name: hidroponico-db
-    plan: free
-    databaseName: hidroponico
-    user: hidroponico
-
+# Despliegue en Render (Blueprint): crea la API de Hidropónico.
+# La base de datos PostgreSQL está en Neon (gratis y sin fecha de vencimiento).
+# Al crear el Blueprint, Render te pedirá pegar DATABASE_URL (la copias de Neon).
 services:
   - type: web
     name: hidroponico-api
     runtime: node
     plan: free
+    region: virginia        # misma zona que Neon "US East (N. Virginia)"
     rootDir: backend
     buildCommand: npm ci
     startCommand: npm run migrate && npm start
     healthCheckPath: /health
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: hidroponico-db
-          property: connectionString
-      - key: APP_TOKEN
+      - key: DATABASE_URL   # pégala desde Neon (empieza con postgresql://)
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: APP_TOKEN      # clave de la app (Render la inventa)
         generateValue: true
-      - key: DEVICE_KEY
+      - key: DEVICE_KEY     # clave del ESP32 (Render la inventa)
         generateValue: true

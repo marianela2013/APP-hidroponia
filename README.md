@@ -118,13 +118,13 @@ Para iOS se necesita una cuenta de Apple Developer (`eas build -p ios --profile 
 
 ## Publicar el servidor (para que funcione desde cualquier red)
 
-**Opción fácil (Render Blueprint):**
-1. Crea una cuenta gratuita en [render.com](https://render.com) entrando con tu GitHub.
-2. Ve a **New → Blueprint**, elige este repositorio y confirma. Render lee `render.yaml` y crea la base de datos PostgreSQL y la API.
-3. Cuando termine, abre el servicio `hidroponico-api`. Su URL (por ejemplo `https://hidroponico-api.onrender.com`) va en `SERVER_URL` de Wokwi o del firmware, y en Ajustes de la app.
-4. En la pestaña **Environment** del servicio están el `APP_TOKEN` (para la app) y la `DEVICE_KEY` (para el ESP32 o Wokwi), ambos generados automáticamente.
+**Render (servidor) + Neon (base de datos), ambos gratis:**
+1. En [neon.tech](https://neon.tech), entra con GitHub y crea un proyecto `hidroponico` en la región **AWS US East (N. Virginia)**. Copia el *connection string* (`postgresql://...`).
+2. En [render.com](https://render.com), entra con GitHub y ve a **New → Blueprint**. Elige este repositorio y pega el `DATABASE_URL` de Neon cuando te lo pida.
+3. Cuando termine, abre `hidroponico-api`. Su URL (por ejemplo `https://hidroponico-api.onrender.com`) va en `SERVER_URL` del ESP32 o de Wokwi, y en Ajustes de la app.
+4. En la pestaña **Environment** del servicio están el `APP_TOKEN` (para la app) y la `DEVICE_KEY` (para el ESP32).
 
-> En el plan gratuito, Render apaga el servidor tras 15 minutos sin uso y tarda unos 50 segundos en despertar. Además, la base de datos gratuita de Render caduca a los 30 días; para algo permanente, usa [Neon](https://neon.tech) y pon su `DATABASE_URL` con `DATABASE_SSL=true`.
+> Las tablas se crean solas al arrancar el servidor. El servidor gratis de Render se duerme tras 15 minutos sin datos; como el ESP32 envía cada 10 segundos, normalmente se mantiene despierto.
 
 ## API
 
